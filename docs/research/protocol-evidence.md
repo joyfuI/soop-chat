@@ -82,6 +82,23 @@ PHP 경로가 종료되어 전환을 검토할 때는 채팅 서버 호스트(`C
 
 별도로 `0007` 59,500건은 값 `0` 29,915건, 값 `1` 29,585건이었고 해당 방송 레코드의 `0088` 뒤에는 한 건도 없었습니다. `0144`와 `0130`은 각각 한 건이며 시각은 [이전 선물 조사](#선물과-미션)의 표본과 같습니다. 공식 View에서 `0144`는 라이브 구독 선물 수령 레이어로, `0130`은 현재 시청자의 구독 세리머니 보내기 배너로 연결됩니다. [LivePlayer.js](https://static.sooplive.com/build/liveplayer-core/dist/LivePlayer.js?_=202610201100), [LiveView.js](https://static.sooplive.com/build/liveplayer-view/dist/LiveView.js?_=202610201100)
 
+## 2026-11-29 수집본 전량 대조
+
+2026-11-29에 공식 HTML이 참조한 채팅 플레이어의 URL 쿼리는 `202610201100`입니다. 배포 파일의 SHA-256은 LivePlayer `c9f86268261b03165bdcc3f45fad11a2d6ce3db054cc9a4277c223c169f0caa0`, LiveView `e3e01ebff2d9555ba2f6296cb57097e51f7de229c7f407c139305435244c4b6d`입니다. 채팅 enum 107개의 값은 11월 24일과 같았고, `0116`은 입장 완료 송신 경로에서 사용됩니다. 구독 상품표 57행과 퀵뷰 상품 번호·기간, 월간 열혈팬 필드 위치도 기존 구현과 일치했습니다. [공식 HTML](https://play.sooplive.com/live.html), [LivePlayer.js](https://static.sooplive.com/build/liveplayer-core/dist/LivePlayer.js?_=202610201100), [LiveView.js](https://static.sooplive.com/build/liveplayer-view/dist/LiveView.js?_=202610201100)
+
+2026-10-30~11-29(한국 시각) SQLite DB 8개, 방송 레코드 161개의 완성 패킷 4,345,995개를 전량 재해석했습니다. 이 가운데 11월 25일 이후 표본은 882,881개입니다. opcode는 39종이며 미등록 opcode·UTF-8 오류·디코딩 오류는 각각 0건입니다. 가장 큰 패킷은 `0125`로 14 byte 헤더를 포함해 1,730 byte였습니다. DB는 분리된 패킷의 payload와 header flag를 저장하므로 당시 WebSocket message의 개수·최대 byte 길이와 분할·병합 여부는 산출할 수 없습니다.
+
+한 DB는 본체에서 마지막 48개 페이지가 빠져 SQLite가 읽기를 중단했습니다. 메모리에서 WAL의 직전 세대에 남은 페이지와 현재 세대의 유효한 커밋을 반영한 뒤 SQLite `integrity_check`를 통과했고, 복구한 이벤트 802,947개의 방송별 수가 DB 메타데이터와 모두 일치했습니다. 집계에는 방송 식별자나 원본 패킷을 기록하지 않았습니다.
+
+투표 디코더를 변경하기 전, 저장된 이벤트와 다른 292,997건은 모두 기존 월간 열혈팬 지원으로 설명됐습니다. `0005` 279,906건, `0012` 1,436건, `0109` 2,837건, `0127` 6,847건에는 `monthlyTopFan`만 추가됐습니다. 저장 시 `unknown`이던 `0147` 230건과 `0148` 1,741건은 현재 이벤트로 해석됐습니다. `0147` 전체 231건의 순위 항목 692개에는 `uid`와 `nick`이 있었고 별도 `rank`나 `cnt`는 없었습니다. `tfm`과 `tfr`이 포함된 확장 필드에는 항상 두 값이 함께 있었으며 집계 월은 `11`, 순위는 1~20위였습니다.
+
+- **투표**. `0050` 37건 중 `status=3, show=1`이 1건 있었습니다. 11월 26일 `15:09:33.472`부터 같은 투표에서 `1 → 3 → 4 → 2`가 차례로 수신됐습니다. `3`이 온 `15:19:54.874`로부터 14.428초 뒤 `4`가 왔습니다. 공식 View는 `3`에서 투표 마감과 집계 대기를 알리고 `4`에서 결과를 공개합니다. VOD 채팅 번들에는 투표 표시 분기가 없습니다. [LiveView.js](https://static.sooplive.com/build/liveplayer-view/dist/LiveView.js?_=202610201100), [VOD 채팅 번들](https://static.sooplive.com/build/vodchat/public/chat.min.js)
+- **VOD 별풍선과 드롭스**. `0086` 22건 중 18건은 후원자 본인의 입장과 함께 수신됐습니다. 수집기 입장과 후원자 입장의 차이는 [VOD 별풍선](#vod-별풍선)에 기록했습니다. `0111`은 5개 방송에서 14건 수신됐습니다. 공식 View는 이를 드롭스 추첨 완료 카드로 렌더링하며, VOD 채팅 번들에는 대응 분기가 없습니다. [LiveView.js](https://static.sooplive.com/build/liveplayer-view/dist/LiveView.js?_=202610201100), [VOD 채팅 번들](https://static.sooplive.com/build/vodchat/public/chat.min.js)
+- **채팅창 얼음과 방송 종료**. `0019` 36건이 모두 같은 방송의 `0021`과 수신 순서대로 짝을 이뤘습니다. `0019`는 `0021`과 같은 밀리초 또는 최대 4.973초 뒤에 왔으며, 해제 5쌍을 포함해 첫 세 필드가 일치했습니다. 공식 코드는 `0021`을 처리하며 `0019`는 enum에만 있습니다. `0088`은 157개 방송에서 159건 수신됐습니다. `0088` 이후의 입장 응답 1건은 [이전 다시보기 대조](#종료와-입장-초기-상태)에서 영상이 재개되지 않은 표본과 같습니다. 일반 채팅·OGQ 및 `0007`은 해당 DB 방송 레코드에서 `0088` 이후 0건이었습니다. [LivePlayer.js](https://static.sooplive.com/build/liveplayer-core/dist/LivePlayer.js?_=202610201100)
+- **사용자 입장과 미션**. `0127` 750,155건이 모두 1초 이내의 `0004` 입장과 사용자 목록 및 순서가 일치했습니다. 입장 한 건의 최대 사용자 수는 40명이었습니다. `0125` 정산 23건은 모두 같은 방송 레코드의 `0121 CHALLENGE_SETTLE`과 `uuid`가 일치했으며 참여자는 패킷당 최대 40명이었습니다.
+
+투표 디코더를 변경한 뒤 같은 전체 표본을 다시 처리해 `0050` 1건의 `pollState`만 `unknown`에서 `counting`으로 바뀌었고 디코딩 오류는 없음을 확인했습니다.
+
 ## 공식 플레이어 채팅 프로토콜 대조
 
 2026-11-08 [공식 플레이어 HTML](https://play.sooplive.com/live.html)이 참조한 빌드 `202610201100`의 [LivePlayer.js](https://static.sooplive.com/asset/app/liveplayer/player/dist/LivePlayer.js?_=202610201100)와 [LiveView.js](https://static.sooplive.com/asset/app/liveplayer/view/dist/LiveView.js?_=202610201100)를 다시 확인했습니다. 현재 CDN은 과거 빌드 번호 `202609011100`을 쿼리에 붙여도 각 파일에 동일한 바이트를 반환했습니다. 아래 정적 관찰은 현재 내려받은 파일에 해당합니다.
@@ -355,7 +372,7 @@ animation, cheerTeamNumber
 
 ## 투표
 
-`0050 SVC_NOTIFY_POLL`은 `[status, streamerId, pollNo, show]` 순서입니다. 같은 투표 번호의 실방송 화면과 대조해 `status=1`은 시작, `status=4`는 마감과 결과 공개, `status=2`와 `show=0`은 UI 제거로 확인했습니다. `status`와 `show` 원본을 보존하고 `pollState` 및 `visible`을 함께 제공합니다. 질문·선택지·득표수는 채팅 패킷에 없으므로 추측해 만들지 않습니다.
+`0050 SVC_NOTIFY_POLL`은 `[status, streamerId, pollNo, show]` 순서입니다. 같은 투표 번호의 실방송 화면과 대조해 `status=1`은 시작, `status=4`는 결과 공개, `status=2`와 `show=0`은 UI 제거로 확인했습니다. `status=3, show=1`은 공식 View와 [11월 26일 패킷 순서](#2026-11-29-수집본-전량-대조)에서 확인한 집계 중 상태입니다. `status`와 `show` 원본을 보존하고 `pollState` 및 `visible`을 함께 제공합니다. 질문·선택지·득표수는 채팅 패킷에 없습니다.
 
 ## 채팅금지와 강퇴
 
@@ -411,7 +428,9 @@ animation, cheerTeamNumber
 
 ## VOD 별풍선
 
-`0086 vodBalloon`은 라이브 밖에서 VOD에 후원된 별풍선을 다음 라이브 입장 시 합계로 알리는 이벤트입니다. 화면의 VOD 별풍선 2,894개·1개·3,000개 표시와 패킷의 후원자·개수 `2894/1/3000`을 각각 대조했습니다. 공식 플레이어가 사용하는 방송인·후원자, 파일명, 기본 효과 여부, chat number, 언어와 URL 보정 필드를 구조화합니다.
+`0086 vodBalloon`은 VOD에 후원된 별풍선을 라이브 채팅에 합계로 알리는 이벤트입니다. 화면의 VOD 별풍선 2,894개·1개·3,000개 표시와 패킷의 후원자·개수 `2894/1/3000`을 각각 대조했습니다. 공식 플레이어는 수신한 `0086`을 라이브 채팅에 전달합니다. 패킷에는 후원 시각이나 VOD 번호가 없습니다. [LivePlayer.js](https://static.sooplive.com/build/liveplayer-core/dist/LivePlayer.js?_=202610201100), [LiveView.js](https://static.sooplive.com/build/liveplayer-view/dist/LiveView.js?_=202610201100)
+
+[11월 29일 수집본](#2026-11-29-수집본-전량-대조)의 `0086` 22건 중 18건은 같은 후원자의 `0004` 입장 → `0127` 사용자 메타데이터 → `0086` 순서로 연달아 수신됐습니다. 입장 패킷과 알림 사이의 간격은 0~4ms였고, 모든 쌍에서 사용자 ID가 원문 그대로 일치했습니다. 수집기 자체의 `0002` 입장 응답과 비교하면 17건은 1분을 넘겨 수신됐습니다. 그중 13건도 후원자 입장에 이어 왔습니다. 가장 긴 간격인 약 11시간 12분은 수집기가 입장한 뒤 알림을 받기까지의 시간입니다. 나머지 4건에는 같은 방송 레코드에서 같은 후원자 ID의 앞선 입장 패킷이 없었습니다. 계속 시청하던 중 새 VOD 후원이 일어났는지는 수집본에서 확인할 수 없습니다.
 
 ## 추가로 구조화한 플레이어 이벤트
 

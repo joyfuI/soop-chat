@@ -85,7 +85,9 @@ chat.on("sendBalloon", ({ data }) => {
 
 `sendFanLetter`와 `sendFanLetterSub`는 공식 opcode 이름을 유지하지만 현재 제품에서는 스티커 후원으로 표시됩니다. `supporterOrder > 0`은 신규 서포터 가입과 함께 올 수 있지만 순번을 이벤트 ID로 사용하지 마세요.
 
-`adconEffect`의 `isSubRoom`은 플레이어의 서브 채널 flag이며 구독플러스 방 여부가 아닙니다. `stationAdcon`의 발신자 ID와 닉네임은 빈 문자열일 수 있으며 플레이어도 제목으로 대체하지 않습니다. `videoBalloon`은 후원 사실을 나타낼 뿐 영상의 재생 여부나 시점을 뜻하지 않습니다. `vodBalloon`은 방송 밖에서 VOD에 받은 별풍선을 다음 라이브 입장 시 합계로 알립니다.
+`adconEffect`의 `isSubRoom`은 플레이어의 서브 채널 flag이며 구독플러스 방 여부가 아닙니다. `stationAdcon`의 발신자 ID와 닉네임은 빈 문자열일 수 있으며 플레이어도 제목으로 대체하지 않습니다. `videoBalloon`은 후원 사실을 나타낼 뿐 영상의 재생 여부나 시점을 뜻하지 않습니다.
+
+`vodBalloon`은 VOD에서 받은 별풍선을 라이브 채팅에 합계로 알립니다. 수집에서는 후원자가 라이브 채팅에 입장할 때 함께 수신된 사례가 확인됐습니다. `receivedAt`은 알림 수신 시각이며 패킷에는 후원 시각이 없습니다.
 
 후원 이벤트에서 플레이어가 생성하는 지역화 문구나 화면 상태를 별도 데이터로 추론하지 마세요.
 
@@ -135,7 +137,9 @@ chat.on("sendBalloon", ({ data }) => {
 
 `iceModeEx`는 채팅창 얼음 여부와 허용 역할·제한 수치를 제공합니다. 제한 수치만 바뀔 수 있으므로 얼음 여부와 조건 변경을 구분하고, 방송 종료나 대기 상태로 해석하지 마세요. 구형 `iceMode`는 원본 field만 제공합니다.
 
-`notifyPoll`에는 표시 상태만 있으며 질문, 선택지와 득표수는 없습니다. `banWord`는 목록과 대체 문자열을 제공하지만 공백·대소문자·정확 일치 규칙은 확정하지 않았습니다.
+`notifyPoll.pollState`의 `started`는 투표 시작, `counting`은 투표 마감 후 집계 중, `closed`는 결과 공개, `hidden`은 투표 UI 제거를 뜻합니다. 질문, 선택지와 득표수는 패킷에 없습니다.
+
+`banWord`는 목록과 대체 문자열을 제공하지만 공백·대소문자·정확 일치 규칙은 확정하지 않았습니다.
 
 ### 사용자 메타데이터와 미디어
 
@@ -144,6 +148,8 @@ chat.on("sendBalloon", ({ data }) => {
 `ogqEmoticon`은 OGQ 이미지 단독 또는 이미지와 `message`가 함께 있는 채팅입니다. `message`에는 플레이어가 이미지로 변환하는 `/이모티콘이름/` 형식의 일반 이모티콘도 들어올 수 있으므로 항상 literal text라고 가정하지 마세요. 같은 발신자와 이미지가 반복돼도 각각 별도 채팅이므로 중복 제거하지 않습니다. `extension="png"`만으로 정지 이미지라고 판단하지 마세요. 공식 플레이어는 애니메이션 설정이 켜진 비-Chromecast 환경에서 `animation="1"`일 때 WebP를 요청하고, 그 밖에는 PNG를 사용합니다. 알려지지 않은 `animation` 값은 추측하지 않습니다.
 
 `emoticonTicket`은 공식 플레이어 enum에 없는 접속 초기 원본 필드입니다. 이름으로 이용권 상태나 화면 동작을 추론하지 마세요.
+
+`itemDrops`는 드롭스 추첨 완료 알림입니다. 공식 라이브 플레이어는 드롭스 이름과 선택적으로 이미지를 표시합니다. 당첨자와 보상 지급 상태는 패킷에 들어 있지 않습니다.
 
 `adInBroadJson`, `liveCaption`, `subtitleV2`는 내부 schema를 안정된 공개 타입으로 만들지 않고 검증한 JSON 객체를 보존합니다. 앱에서 사용할 때도 존재 여부와 타입을 직접 확인하세요.
 
@@ -237,7 +243,7 @@ chat.on("sendBalloon", ({ data }) => {
 | `0108` | `sendSubscription` | 구독 선물 | object | observed |
 | `0109` | `ogqEmoticon` | OGQ 이모티콘 채팅 | object | observed |
 | `0110` | `emoticonTicket` | 이모티콘 티켓 | fields | observed |
-| `0111` | `itemDrops` | 아이템 드롭 | object | player |
+| `0111` | `itemDrops` | 드롭스 추첨 완료 | object | player |
 | `0117` | `videoBalloonLink` | 영상풍선 링크 | fields | reference |
 | `0118` | `ogqEmoticonGift` | OGQ 이모티콘 선물 | object | observed |
 | `0119` | `adInBroadJson` | 방송 중 광고 JSON | JSON | player |

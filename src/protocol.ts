@@ -771,11 +771,13 @@ function pollNotification(raw: RawPacket): PollNotificationData {
     pollState:
       status === 1 && show === 1
         ? "started"
-        : status === 4 && show === 1
-          ? "closed"
-          : status === 2 && show === 0
-            ? "hidden"
-            : "unknown",
+        : status === 3 && show === 1
+          ? "counting"
+          : status === 4 && show === 1
+            ? "closed"
+            : status === 2 && show === 0
+              ? "hidden"
+              : "unknown",
     streamerId: fields[1] ?? "",
     pollNo: integer(fields[2]),
     show,

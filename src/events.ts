@@ -458,7 +458,7 @@ export interface QuickViewGiftData {
 }
 
 /** 정규화한 투표 표시 상태입니다. */
-export type PollState = "started" | "closed" | "hidden" | "unknown";
+export type PollState = "started" | "counting" | "closed" | "hidden" | "unknown";
 
 /** 투표 상태 알림입니다. 질문과 결과는 이 패킷에 포함되지 않습니다. */
 export interface PollNotificationData {
@@ -789,7 +789,7 @@ export interface AdminNoticeData {
   message: string;
 }
 
-/** VOD에서 후원되고 다음 라이브 방송에서 전달되는 별풍선 정보입니다. */
+/** 라이브 채팅으로 전달되는 VOD 별풍선 후원 정보입니다. */
 export interface VodBalloonData {
   /** 후원을 받은 방송인 ID입니다. */
   streamerId: string;

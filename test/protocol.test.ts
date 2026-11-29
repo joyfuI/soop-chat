@@ -590,6 +590,14 @@ void test("decodes chat, subscription, broadcaster status, and current player fi
     assert.equal(poll.data.pollState, "started");
     assert.equal(poll.data.visible, true);
   }
+  const countingPoll = decodePacket(
+    rawPacket("0050", `${separator}3${separator}bj${separator}123${separator}1`),
+  );
+  assert.equal(countingPoll.type, "notifyPoll");
+  assert.equal(countingPoll.data.pollState, "counting");
+  assert.equal(countingPoll.data.status, 3);
+  assert.equal(countingPoll.data.show, 1);
+  assert.equal(countingPoll.data.visible, true);
   const closedPoll = decodePacket(
     rawPacket("0050", `${separator}4${separator}bj${separator}123${separator}1`),
   );
