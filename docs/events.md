@@ -137,7 +137,7 @@ chat.on("sendBalloon", ({ data }) => {
 
 `iceModeEx`는 채팅창 얼음 여부와 허용 역할·제한 수치를 제공합니다. 제한 수치만 바뀔 수 있으므로 얼음 여부와 조건 변경을 구분하고, 방송 종료나 대기 상태로 해석하지 마세요. 구형 `iceMode`는 원본 field만 제공합니다.
 
-`notifyPoll.pollState`의 `started`는 투표 시작, `counting`은 투표 마감 후 집계 중, `closed`는 결과 공개, `hidden`은 투표 UI 제거를 뜻합니다. 질문, 선택지와 득표수는 패킷에 없습니다.
+`notifyPoll.pollState`의 `started`는 투표 시작, `counting`은 투표 마감 후 집계 중, `closed`는 결과 공개, `hidden`은 투표 UI 제거를 뜻합니다. 그 밖의 조합은 `unknown`으로 전달하며, 원본 값은 `data.status`와 `data.show`에서 확인할 수 있습니다. 질문, 선택지와 득표수는 패킷에 없습니다.
 
 `banWord`는 목록과 대체 문자열을 제공하지만 공백·대소문자·정확 일치 규칙은 확정하지 않았습니다.
 

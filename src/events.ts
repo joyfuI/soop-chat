@@ -797,7 +797,7 @@ export interface VodBalloonData {
   senderId: string;
   /** 후원자 닉네임입니다. */
   senderNickname: string;
-  /** 다음 라이브에서 합산해 전달된 VOD 별풍선 개수입니다. */
+  /** 라이브 채팅에서 합계로 전달된 VOD 별풍선 개수입니다. */
   balloonCount: number;
   /** 효과 resource의 원본 파일 이름입니다. */
   fileName: string;
