@@ -20,7 +20,7 @@ void test("keeps login and live-info response bodies out of public errors", asyn
     globalThis,
     "fetch",
     async (_input: RequestInfo | URL, init?: RequestInit) => {
-      assert.equal(init?.redirect, "error");
+      assert.equal(init?.redirect, undefined);
       return new Response(body);
     },
   );

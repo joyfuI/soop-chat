@@ -31,6 +31,8 @@ Sec-WebSocket-Protocol: chat
 
 브라우저에서는 라이브 정보 API의 CORS 제한 때문에 애플리케이션 서버가 조회를 대신합니다. 서버·브라우저 경계는 [브라우저 리졸버 가이드](browser.md)가 기준입니다.
 
+공식 웹 플레이어는 기능 플래그로 PHP API와 Node API를 선택합니다. 라이브러리는 위 PHP API를 사용합니다. 분기 조건, 확인한 응답과 전환 시 검증할 항목은 [공식 플레이어의 라이브 정보 API 분기](research/protocol-evidence.md#공식-플레이어의-라이브-정보-api-분기)에 기록합니다.
+
 TLS 검증은 비활성화하지 않습니다. 인증서 문제는 환경의 CA 설정을 고치거나 호출자에게 오류로 전달합니다.
 
 ## 패킷 framing과 streaming
@@ -112,7 +114,7 @@ Node는 SOOP 서버의 연결 요청 header 호환성을 위해 `ws`를 사용�
 
 `AuthTicket`의 TTL, 무효화 응답과 refresh 절차는 확인되지 않았습니다. 자동 refresh나 인증 실패 후 재로그인을 합성하지 않고 호출자에게 오류를 전달합니다.
 
-Node의 로그인과 라이브 정보 요청은 고정된 SOOP API 주소를 사용하고 HTTP redirect를 거부합니다. 오류에는 라이브 정보의 `REASON` 원문과 JSON 파싱 과정에서 드러날 수 있는 응답 본문을 포함하지 않습니다.
+Node의 로그인과 라이브 정보 조회는 고정된 SOOP API 주소로 시작하며 `fetch`의 기본 정책에 따라 HTTP 리디렉션을 따릅니다. 오류에는 라이브 정보의 `REASON` 원문과 JSON 파싱 과정에서 드러날 수 있는 응답 본문을 포함하지 않습니다.
 
 서버 보조 브라우저 경로는 `AuthTicket`을 서버에 보관하고 `AuthenticatedChannelInfo`의 WebSocket 입장용 `TK`·`FTK`만 브라우저에 전달합니다. session과 오류 전달을 포함한 보안 계약은 [브라우저 리졸버 가이드](browser.md)를 따릅니다. [로그인 관찰 근거](research/protocol-evidence.md#로그인과-19금-방)
 

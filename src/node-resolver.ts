@@ -120,7 +120,6 @@ async function authenticate(credentials: SoopCredentials, signal: AbortSignal): 
         referer: "https://play.sooplive.com/",
       },
       body,
-      redirect: "error",
       signal,
     });
   } catch (cause) {
@@ -184,7 +183,6 @@ async function resolveChannel(
           ...(authTicket ? { cookie: `AuthTicket=${authTicket}` } : {}),
         },
         body,
-        redirect: "error",
         signal,
       });
     } catch (cause) {

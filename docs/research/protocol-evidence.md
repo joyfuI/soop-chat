@@ -16,6 +16,16 @@
 
 플레이어와 실방송 캡처를 우선하며, 참고 라이브러리에서만 확인한 이벤트는 `EVENT_CATALOG`에서 `reference`로 표시합니다. 기록된 빌드 번호는 해당 조사 근거를 특정하기 위한 것이며, 후속 검증에서는 이 빌드를 다시 찾지 않고 검증 시점의 최신 공식 플레이어 번들을 사용합니다.
 
+## 공식 플레이어의 라이브 정보 API 분기
+
+2026-11-29 [공식 플레이어 HTML](https://play.sooplive.com/live.html)이 불러온 [LivePlayer.js 빌드 `202610201100`](https://static.sooplive.com/build/liveplayer-core/dist/LivePlayer.js?_=202610201100)에서 두 호출 경로를 확인했습니다.
+
+- 공식 플레이어는 `GET https://live.sooplive.com/api/use_node_api.php`로 기능 플래그를 조회합니다. 별도 설정으로 덮어쓰지 않은 경우 `useNodeApiGroup1`이 `true`이면 `GET https://api-live.sooplive.com/api/v1/live/player-view`를 호출하고, 그 외에는 `POST https://live.sooplive.com/afreeca/player_live_api.php?bjid={streamerId}`를 호출합니다. 해당 빌드는 GET 경로를 Node API라고 부릅니다.
+- Node API는 `streamerId`, `broadNo`, `type` 등을 쿼리로 받고, 플레이어는 `fetch`에 `credentials: "include"`를 지정합니다. 번들은 JSON의 `code`·`data`를 읽어 기존 플레이어가 사용하는 `CHANNEL` 형식으로 변환합니다. 예를 들어 `broadNo`, `chatNo`, `channelIp`, `channelPort`는 각각 `BNO`, `CHATNO`, `CHIP`, `CHPT`로 변환됩니다.
+- 당시 익명 플래그 조회는 `useNodeApiGroup1=true`, `useNodeApiGroup2=false`를 반환했습니다. 공개 방송 한 건을 익명으로 열었을 때 플레이어는 Node API를 직접 사용했고 리디렉션 없이 `200`을 받았습니다. 별도의 익명 PHP `type=live` POST에서도 `200`, `RESULT=1`과 `BNO`, `CHATNO`, `CHDOMAIN`, `CHPT`를 확인했습니다. 관찰 범위는 HTTP 조회입니다.
+
+PHP 경로가 종료되어 전환을 검토할 때는 채팅 서버 호스트(`CHDOMAIN`)의 대응값과 `type=aid`, 계정 인증, 비밀번호·제한 방의 응답을 다시 확인합니다.
+
 ## Node WebSocket 연결 요청 헤더 호환성
 
 2026-09-08 전달받은 Node v26.5.1 / Undici 8.9.0 비교 실험에서는 같은 SOOP 서버에 Node 기본 WebSocket으로 연결하면 30초 timeout이 발생했고, 같은 코어에 `ws`를 주입하면 약 40ms 만에 `0001`·`0002`를 받아 입장했습니다. 헤더 이름만 바꾼 실험에서 `Sec-WebSocket-Key`는 HTTP 101을 받았지만 `sec-websocket-key`는 응답이 없었고, 다른 헤더를 하나씩 소문자로 바꾼 경우는 성공했습니다.
