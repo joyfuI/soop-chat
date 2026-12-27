@@ -70,7 +70,8 @@ chat.on("sendBalloon", ({ data }) => {
 ### 열혈팬
 
 - `UserStatus.isTopFan`은 누적 열혈팬 비트입니다. 월간 열혈팬 순위는 `chatMessage`, `ogqEmoticon`, `setUserFlag`, `joinChannel`의 해당 사용자 상태 또는 `chuserExtend`의 사용자별 `monthlyTopFan`에서 읽을 수 있습니다. 두 자격은 동시에 성립할 수 있습니다.
-- `monthlyTopFan`은 현재 패킷의 월·순위입니다. 생략된 패킷에서는 월간 자격을 판정할 수 없습니다. `setUserFlag`는 복합 플래그가 그대로인 경우에도 새 월간 순위를 전달하며, `previousUserStatus`에는 이전 월간 순위가 없습니다. 라이브 플레이어는 순위 1~20위와 해당 KST 월을 배지 조건으로 사용합니다. 수집 데이터를 재생할 때는 기록 시점의 월을 기준으로 읽으세요.
+- `monthlyTopFan`은 패킷에 담긴 월·순위입니다. 월이 바뀐 뒤에도 이전 달 순위가 올 수 있고, 값이 생략되면 월간 자격을 판정할 수 없습니다. 라이브 배지를 재현할 때는 순위가 1~20위이고 집계 월이 수신 시점의 월(KST)과 같은지 확인하세요. 다시보기 채팅은 녹화된 순위만으로 월간 배지를 표시할 수 있습니다.
+- `setUserFlag`는 복합 플래그가 그대로인 경우에도 새 월간 순위를 전달하며, `previousUserStatus`에는 이전 월간 순위가 없습니다.
 - `topFanRank`는 채팅창에 표시하는 열혈팬 상위 랭킹 미리보기를 갱신합니다. 공식 플레이어는 상위 3명을 표시하며 전체 순위는 별도로 조회합니다.
 - `setTopFan`은 누적·월간 순위의 변경을 알립니다. 순위권 이탈이나 안내 배너가 표시되지 않는 순위 변경도 포함합니다. 실제 표시 여부는 플레이어가 순위 변동과 채팅창 상태를 보고 결정합니다.
 
@@ -88,6 +89,8 @@ chat.on("sendBalloon", ({ data }) => {
 `adconEffect`의 `isSubRoom`은 플레이어의 서브 채널 flag이며 구독플러스 방 여부가 아닙니다. `stationAdcon`의 발신자 ID와 닉네임은 빈 문자열일 수 있으며 플레이어도 제목으로 대체하지 않습니다. `videoBalloon`은 후원 사실을 나타낼 뿐 영상의 재생 여부나 시점을 뜻하지 않습니다.
 
 `vodBalloon`은 VOD에서 받은 별풍선을 라이브 채팅에 합계로 알립니다. 수집에서는 후원자가 라이브 채팅에 입장할 때 함께 수신된 사례가 확인됐습니다. `receivedAt`은 알림 수신 시각이며 패킷에는 후원 시각이 없습니다.
+
+`vodAdcon`은 VOD에서 받은 애드벌룬을 알립니다. `stationAdcon`과 데이터 구조가 같으므로 출처를 구분할 때는 이벤트 이름을 사용하세요.
 
 후원 이벤트에서 플레이어가 생성하는 지역화 문구나 화면 상태를 별도 데이터로 추론하지 마세요.
 
@@ -123,6 +126,7 @@ chat.on("sendBalloon", ({ data }) => {
 - 결과가 오지 않았다고 거절이나 timeout을 합성하지 마세요.
 - 대결미션 `draw=true`이면 무승부입니다.
 - `settleCount`는 이 채널에서 본 `giftCount` 합계와 다를 수 있습니다.
+- 하나의 도전미션 정산에 같은 `uuid`를 가진 `missionSettle`이 여러 번 올 수 있습니다. `mission`의 `settle`보다 먼저 올 수도 있습니다. 수신 순서와 관계없이 각 패킷의 `participants`를 모두 처리하세요.
 - `missionSettle.fanOrder`는 참여자의 `becameFanClub`이 참일 때만 가입 순번으로 사용합니다.
 
 ### 상태와 moderation
@@ -132,6 +136,8 @@ chat.on("sendBalloon", ({ data }) => {
 `closeBroad`는 명시적 방송 종료이며 이어지는 `ended`의 사유는 `offline`입니다. 본인 강퇴를 나타내는 `quitChannel`의 유형 1~5도 연결을 종료하며 `ended`에 `restricted`와 `kicked`를 전달합니다. 두 경우 모두 자동 재연결을 중단합니다. listener가 연결을 변경하는 경우의 이벤트 순서는 [프로토콜 계약](https://github.com/joyfuI/soop-chat/blob/main/docs/protocol.md#종료와-reconnect)을 참고하세요. `setBjStat.status`는 방송 중에도 올 수 있는 미확인 원본 숫자이므로 종료·대기·화면 상태로 해석하지 마세요.
 
 `setDumb`는 채팅금지 대상, 초 단위 지속 시간, 누적 횟수와 명령 주체를 제공합니다. 화면 문구는 플레이어가 생성하므로 이벤트 데이터로 합성하지 않습니다.
+
+`kickMsgState`는 강퇴 안내 숨김 설정입니다. 같은 값이 반복될 수 있으므로 수신 횟수로 설정 변경이나 강퇴 횟수를 세지 마세요.
 
 `setSubBj.hidden`은 매니저 지정·해임 안내를 숨기는 값이지 사용자, badge 또는 권한을 숨기는 값이 아닙니다. `isManager`와 `isFixedManager`도 독립적으로 다룹니다.
 
@@ -151,7 +157,9 @@ chat.on("sendBalloon", ({ data }) => {
 
 `itemDrops`는 드롭스 추첨 완료 알림입니다. 공식 라이브 플레이어는 드롭스 이름과 선택적으로 이미지를 표시합니다. 당첨자와 보상 지급 상태는 패킷에 들어 있지 않습니다.
 
-`adInBroadJson`, `liveCaption`, `subtitleV2`는 내부 schema를 안정된 공개 타입으로 만들지 않고 검증한 JSON 객체를 보존합니다. 앱에서 사용할 때도 존재 여부와 타입을 직접 확인하세요.
+`confettiEffect`(`0151`)는 꽃가루·폭죽 효과 요청입니다. 구형 `confetti`(`0138`)와 같은 `ConfettiData`를 사용합니다. 별풍선 후원과 함께 올 수 있으며 플레이어 상태에 따라 효과가 표시되지 않을 수 있습니다. 후원 횟수는 `sendBalloon`에서 집계하세요.
+
+`adInBroadJson`, `liveCaption`, `subtitleV2`, `subtitleV3`는 검증한 JSON 객체를 `data.payload`에 보존합니다. 내부 필드의 존재 여부와 타입을 직접 확인하세요. 시상식의 `subtitleV3`는 `message`가 비어 있어도 별도 수상 연출 정보를 담을 수 있습니다.
 
 정확한 데이터 shape는 [`src/events.ts`](../src/events.ts)의 해당 타입을 참고하세요.
 
@@ -236,7 +244,7 @@ chat.on("sendBalloon", ({ data }) => {
 | `0094` | `translationState` | 번역 상태 | fields | observed |
 | `0095` | `translation` | 번역 결과 | object | player |
 | `0102` | `giftTicket` | 선물 티켓 | object | player |
-| `0103` | `vodAdcon` | VOD 애드벌룬 | object | player |
+| `0103` | `vodAdcon` | VOD 애드벌룬 | object | observed |
 | `0104` | `bjNotice` | 방송인 공지 | object | observed |
 | `0105` | `videoBalloon` | 영상풍선 후원 | object | observed |
 | `0107` | `stationAdcon` | 스테이션 애드벌룬 | object | observed |
@@ -268,4 +276,6 @@ chat.on("sendBalloon", ({ data }) => {
 | `0145` | `copySendQuick` | 퀵뷰 복사 알림 원본 | fields | player |
 | `0147` | `topFanRank` | 열혈팬 랭킹 미리보기 갱신 | object | observed |
 | `0148` | `setTopFan` | 누적·월간 열혈팬 순위 변경 | object | observed |
+| `0151` | `confettiEffect` | 꽃가루·폭죽 효과 요청 | object | player |
+| `0152` | `subtitleV3` | 라이브 자막 v3 | JSON | player |
 | future | `unknown` | 카탈로그에 없는 네 자리 opcode | fields | runtime |

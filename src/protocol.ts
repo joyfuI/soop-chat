@@ -1530,8 +1530,10 @@ function decodedData(raw: RawPacket): object {
     case "0136":
       return globalSubtitle(raw);
     case "0138":
+    case "0151":
       return confetti(raw);
     case "0139":
+    case "0152":
       return jsonData(raw);
     case "0140":
       return cheerTeamChange(raw);

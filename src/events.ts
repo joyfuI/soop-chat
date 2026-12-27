@@ -96,7 +96,7 @@ export const EVENT_CATALOG = {
   "0094": { type: "translationState", description: "Translation State", provenance: "observed" },
   "0095": { type: "translation", description: "Translation", provenance: "player" },
   "0102": { type: "giftTicket", description: "Gift Ticket", provenance: "player" },
-  "0103": { type: "vodAdcon", description: "VOD Adcon", provenance: "player" },
+  "0103": { type: "vodAdcon", description: "VOD Adcon", provenance: "observed" },
   "0104": { type: "bjNotice", description: "BJ Notice", provenance: "observed" },
   "0105": { type: "videoBalloon", description: "Video Donation", provenance: "observed" },
   "0107": { type: "stationAdcon", description: "Station Adcon", provenance: "observed" },
@@ -144,6 +144,8 @@ export const EVENT_CATALOG = {
   "0145": { type: "copySendQuick", description: "Copy Send Quick", provenance: "player" },
   "0147": { type: "topFanRank", description: "Top Fan Ranking Preview", provenance: "observed" },
   "0148": { type: "setTopFan", description: "Top Fan Rank Change", provenance: "observed" },
+  "0151": { type: "confettiEffect", description: "Confetti Effect", provenance: "player" },
+  "0152": { type: "subtitleV3", description: "Live Subtitle v3", provenance: "player" },
 } as const satisfies Record<string, EventDefinition>;
 
 /** {@link EVENT_CATALOG}에 등록된 네 자리 opcode입니다. */
@@ -1334,11 +1336,11 @@ export interface ChallengeMissionSettlementData {
   missionKind: "challenge";
   /** 채팅방 번호입니다. */
   chatNo: number;
-  /** 대응하는 `mission` settle 이벤트와 같은 식별자입니다. */
+  /** 대응하는 `mission` settle과 공유하며 여러 참여자 패킷이 같은 값을 가질 수 있습니다. */
   uuid: string;
   /** `participants`에서 `becameFanClub`인 사용자가 있을 때만 가입 순번으로 사용합니다. */
   fanOrder: number;
-  /** 참여자별 정산 결과입니다. */
+  /** 이 패킷에 포함된 참여자별 정산 결과입니다. */
   participants: readonly ChallengeMissionSettlementParticipant[];
   /** decoding한 원본 JSON 객체입니다. */
   payload: Readonly<Record<string, unknown>>;
@@ -1384,7 +1386,7 @@ export interface GlobalSubtitleData {
 export interface ConfettiData {
   /** 효과 종류의 원본 숫자입니다. */
   confettiType: number;
-  /** 효과를 발생시킨 사용자 ID입니다. */
+  /** 효과를 발생시킨 사용자 ID입니다. 생략되면 빈 문자열입니다. */
   senderId: string;
 }
 
@@ -1536,6 +1538,8 @@ interface DecodedDataByOpcode {
   "0144": GiftSubscriptionData;
   "0147": TopFanRankData;
   "0148": SetTopFanData;
+  "0151": ConfettiData;
+  "0152": JsonObjectData;
 }
 
 type DecodedData<O extends KnownSoopOpcode> = O extends keyof DecodedDataByOpcode

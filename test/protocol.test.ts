@@ -237,7 +237,7 @@ void test("accepts every WebSocket message data representation", async () => {
 
 void test("catalog and event documentation cover known opcodes and the unknown variant", () => {
   const definitions = Object.values(EVENT_CATALOG);
-  assert.equal(definitions.length, 107);
+  assert.equal(definitions.length, 109);
   assert.equal(new Set(definitions.map((definition) => definition.type)).size, definitions.length);
 
   const specializedPayloads: Partial<Record<string, string>> = {
@@ -308,6 +308,8 @@ void test("catalog and event documentation cover known opcodes and the unknown v
     "0144": `${separator}unused${separator}sender${separator}sNick${separator}receiver${separator}rNick${separator}streamer${separator}streamerNick${separator}11${separator}code${separator}0${separator}0${separator}${separator}0${separator}0`,
     "0147": ["", "123", "11", "[]"].join(separator),
     "0148": ["", "123", "user", "nickname", "0", "0", "7", "3", "11"].join(separator),
+    "0151": ["", "2026", "sender", ""].join(separator),
+    "0152": `${separator}{"action":"send","message":"synthetic"}`,
   };
 
   const expectedIndex = Object.entries(EVENT_CATALOG).map(([opcode, definition]) => {
@@ -1485,6 +1487,35 @@ void test("decodes random gifts and receipt packets without combining distinct e
   assert.equal(uninterpreted.raw, raw);
   for (const opcode of ["0142", "0143", "0144"])
     assert.throws(() => decodePacket(rawPacket(opcode, `${separator}too${separator}short`)));
+});
+
+void test("keeps legacy confetti distinct and preserves subtitle v3 JSON with an empty message", () => {
+  const payload = ["", "2026", "sender", ""].join(separator);
+  const legacy = decodePacket(rawPacket("0138", payload));
+  const effect = decodePacket(rawPacket("0151", payload));
+  assert.equal(legacy.type, "confetti");
+  assert.equal(effect.type, "confettiEffect");
+  assert.deepEqual(effect.data, { confettiType: 2026, senderId: "sender" });
+  assert.deepEqual(effect.data, legacy.data);
+  assert.deepEqual(decodePacket(rawPacket("0151", `${separator}1`)).data, {
+    confettiType: 1,
+    senderId: "",
+  });
+
+  const caption = {
+    action: "send",
+    award_display_type: "awarded_bj",
+    message: "",
+    awarded_info: { bj_id: "streamer" },
+  };
+  const raw = rawPacket("0152", ["", JSON.stringify(caption), ""].join(separator));
+  const event = decodePacket(raw);
+  assert.equal(event.type, "subtitleV3");
+  assert.equal(event.raw, raw);
+  assert.deepEqual(event.data, { payload: caption });
+  for (const invalid of ["[]", "null", "{"]) {
+    assert.throws(() => decodePacket(rawPacket("0152", separator + invalid)), ProtocolError);
+  }
 });
 
 void test("rejects malformed specialized payloads without losing raw parsing", () => {

@@ -66,6 +66,8 @@ test("browser entry imports without Node polyfills and requires a resolver", asy
       state: client.state,
       topFanRank: module.EVENT_CATALOG["0147"]?.type,
       setTopFan: module.EVENT_CATALOG["0148"]?.type,
+      confettiEffect: module.EVENT_CATALOG["0151"]?.type,
+      subtitleV3: module.EVENT_CATALOG["0152"]?.type,
       missingResolverError,
     };
   });
@@ -73,6 +75,8 @@ test("browser entry imports without Node polyfills and requires a resolver", asy
     state: "idle",
     topFanRank: "topFanRank",
     setTopFan: "setTopFan",
+    confettiEffect: "confettiEffect",
+    subtitleV3: "subtitleV3",
     missingResolverError: "BrowserResolverRequiredError",
   });
 });
