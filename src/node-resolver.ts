@@ -40,7 +40,16 @@ export interface SoopAuthentication {
   authTicket: string;
 }
 
-interface AuthenticatedChannelResolverContext extends ChannelResolverContext {
+interface NodeChannelResolverContext extends ChannelResolverContext {
+  /**
+   * 이번 채널 조회와 방 비밀번호 검증에 사용할 함수입니다. 기본값은 `globalThis.fetch`입니다.
+   * 요청에 `AuthTicket`과 방 비밀번호가 포함될 수 있으므로 `signal`을 준수하고
+   * 요청 내용을 기록하지 않는 신뢰할 수 있는 구현만 전달하세요.
+   */
+  fetch?: typeof globalThis.fetch;
+}
+
+interface AuthenticatedChannelResolverContext extends NodeChannelResolverContext {
   /** {@link authenticateNode}가 만든 서버 측 계정 인증 정보입니다. */
   authentication: SoopAuthentication;
 }
@@ -154,6 +163,7 @@ async function resolveChannel(
   streamerId: string,
   { signal, roomPassword = "" }: ChannelResolverContext,
   authTicket?: string,
+  fetch = globalThis.fetch,
 ): Promise<ChannelResolution> {
   if (typeof streamerId !== "string" || !streamerId.trim())
     throw new TypeError("streamerId must not be empty.");
@@ -329,11 +339,11 @@ export function resolveNodeChannel(
 ): Promise<AuthenticatedChannelInfo>;
 export function resolveNodeChannel(
   streamerId: string,
-  context: ChannelResolverContext,
+  context: NodeChannelResolverContext,
 ): Promise<ChannelInfo>;
 export async function resolveNodeChannel(
   streamerId: string,
-  context: ChannelResolverContext | AuthenticatedChannelResolverContext,
+  context: NodeChannelResolverContext | AuthenticatedChannelResolverContext,
 ): Promise<ChannelInfo | AuthenticatedChannelInfo> {
   const authentication = "authentication" in context ? context.authentication : undefined;
   if (
@@ -344,7 +354,12 @@ export async function resolveNodeChannel(
   ) {
     throw new AuthenticationError("SOOP authentication ticket is invalid.");
   }
-  const resolution = await resolveChannel(streamerId, context, authentication?.authTicket);
+  const resolution = await resolveChannel(
+    streamerId,
+    context,
+    authentication?.authTicket,
+    context.fetch,
+  );
   if (!resolution.authentication) return resolution.channel;
   return { ...resolution.channel, authentication: resolution.authentication };
 }

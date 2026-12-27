@@ -256,15 +256,14 @@ void test("does not classify missing, malformed, or unhandled live results as of
   );
 });
 
-void test("validates password rooms independently of account authentication", async (context) => {
-  const originalFetch = globalThis.fetch;
-  context.after(() => {
-    globalThis.fetch = originalFetch;
-  });
+void test("uses the supplied fetch for live and password checks with or without authentication", async (context) => {
+  context.mock.method(globalThis, "fetch", () => assert.fail("Unexpected global fetch"));
+  const signal = new AbortController().signal;
   const requests: Array<{ type: string | null; password: string | null; cookie: string | null }> =
     [];
   let aidResponse: object | undefined;
-  globalThis.fetch = async (_input, init) => {
+  const fetch: typeof globalThis.fetch = async (_input, init) => {
+    assert.equal(init?.signal, signal);
     assert.ok(init?.body instanceof URLSearchParams);
     const body = init.body;
     requests.push({
@@ -298,15 +297,16 @@ void test("validates password rooms independently of account authentication", as
     );
   };
 
-  const signal = new AbortController().signal;
   const anonymous = await resolveNodeChannel("streamer", {
     signal,
+    fetch,
     roomPassword: "synthetic-room-password",
   });
   assert.equal(JSON.stringify(anonymous).includes("synthetic-room-password"), false);
 
   const authenticated = await resolveNodeChannel("streamer", {
     signal,
+    fetch,
     roomPassword: "synthetic-room-password",
     authentication: { authTicket: "synthetic-auth" },
   });
@@ -322,7 +322,7 @@ void test("validates password rooms independently of account authentication", as
   );
 
   await assert.rejects(
-    resolveNodeChannel("streamer", { signal, roomPassword: "synthetic-wrong-password" }),
+    resolveNodeChannel("streamer", { signal, fetch, roomPassword: "synthetic-wrong-password" }),
     (error) =>
       error instanceof RestrictedRoomError &&
       error.reason === "password" &&
@@ -331,7 +331,7 @@ void test("validates password rooms independently of account authentication", as
 
   for (aidResponse of [{ CHANNEL: {} }, { CHANNEL: { RESULT: "invalid" } }]) {
     await assert.rejects(
-      resolveNodeChannel("streamer", { signal, roomPassword: "synthetic-room-password" }),
+      resolveNodeChannel("streamer", { signal, fetch, roomPassword: "synthetic-room-password" }),
       ChannelResolutionError,
     );
   }
