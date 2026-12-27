@@ -28,6 +28,8 @@ await chat.connect();
 
 `connect()`은 채팅방 입장이 끝난 뒤 완료됩니다. 더 이상 읽지 않을 때는 `await chat.disconnect()`를 호출하세요.
 
+Node.js에서 채널 조회와 방 비밀번호 검증에 사용할 `fetch`를 직접 지정하려면 [`resolveNodeChannel`](src/node-resolver.ts)의 두 번째 인자에 `{ signal, fetch }`를 전달하세요. 요청에 인증 정보가 포함될 수 있으므로 취소 신호를 따르고 요청 내용을 기록하지 않는 구현을 사용하세요.
+
 ## 브라우저
 
 브라우저는 SOOP 라이브 정보 API를 직접 호출할 수 없으므로 애플리케이션 서버가 최신 채널 정보를 조회해야 합니다.

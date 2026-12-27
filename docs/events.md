@@ -51,7 +51,7 @@ chat.on("sendBalloon", ({ data }) => {
 ## 근거 수준
 
 - `observed`: 실방송 packet에서 직접 확인
-- `player`: 조사 당시 공식 플레이어 코드에서 확인
+- `player`: 조사 당시 공식 플레이어 코드에서 확인. 실방송에서 수신했지만 화면 동작까지 대조하지 못한 `confettiEffect`와 `subtitleV3`도 포함합니다.
 - `reference`: 참고 구현에서만 확인
 - `runtime`: 카탈로그에 없는 opcode의 문서상 fallback 표시
 

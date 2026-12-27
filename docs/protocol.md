@@ -61,6 +61,10 @@ framing을 복구하며 버린 byte는 `ProtocolError.discarded`로 제공합니
 
 이벤트의 사용 방법은 [열혈팬 이벤트 가이드](events.md#열혈팬), 표본과 플레이어 확인 결과는 [월간 열혈팬 관찰 근거](research/protocol-evidence.md#2026-1011-월간-열혈팬과-채팅-수집)를 참고하세요.
 
+## 꽃가루 효과
+
+`0138`과 `0151`의 첫 필드는 효과 종류입니다. 값이 비어 있거나 안전한 10진 정수로 해석할 수 없으면 원본 패킷과 함께 `protocolError`를 전달합니다. 두 번째 필드인 발신자 ID는 생략될 수 있습니다.
+
 ## 입장 handshake와 heartbeat
 
 익명 입장은 다음 순서입니다.

@@ -1384,8 +1384,7 @@ function globalSubtitle(raw: RawPacket): GlobalSubtitleData {
 }
 
 function confetti(raw: RawPacket): ConfettiData {
-  const fields = requireFields(raw, 1);
-  return { confettiType: integer(fields[0]), senderId: fields[1] ?? "" };
+  return { confettiType: requireIntegerField(raw, 0), senderId: raw.fields[1] ?? "" };
 }
 
 function cheerTeamChange(raw: RawPacket): CheerTeamChangeData {

@@ -1519,6 +1519,13 @@ void test("keeps legacy confetti distinct and preserves subtitle v3 JSON with an
 });
 
 void test("rejects malformed specialized payloads without losing raw parsing", () => {
+  for (const opcode of ["0138", "0151"]) {
+    for (const invalid of ["", "2026x", "1.5", "9007199254740992"]) {
+      const effect = rawPacket(opcode, ["", invalid, "sender"].join(separator));
+      assert.throws(() => decodePacket(effect), ProtocolError);
+    }
+  }
+
   const raw = rawPacket("0121", `${separator}{bad json}`);
   assert.throws(() => decodePacket(raw), /invalid JSON/);
   assert.equal(raw.text, `${separator}{bad json}`);
